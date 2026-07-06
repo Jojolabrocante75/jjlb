@@ -1,0 +1,82 @@
+# ============================================================
+# Configuration du bot de détection de bonnes affaires LeBonCoin
+# Copie ce fichier en "config.yaml" et adapte les valeurs.
+# ============================================================
+
+# Liste FERMÉE des modèles de meubles à repérer.
+# reference_price_eur = prix moyen d'occasion constaté pour ce modèle,
+# à ajuster toi-même (ex: en regardant Selency, Chairish, eBay...).
+models:
+  - name: "Chaise Eames DSW"
+    reference_price_eur: 250
+    description: "Chaise plastique moulé sur pieds bois en étoile (base 'Eiffel')"
+    # Orthographes erronées courantes rencontrées dans les annonces.
+    # Ajoutes-en librement, ce sont ces variantes qui seront aussi cherchées.
+    misspellings:
+      - "chaise imes"
+      - "chaise iames"
+      - "chaise eime"
+      - "chaise eims"
+      - "chaise eemes"
+
+  - name: "Fauteuil Togo Ligne Roset"
+    reference_price_eur: 1200
+    description: "Fauteuil bas tout en mousse, sans structure apparente, plis caractéristiques"
+    misspellings:
+      - "fauteuil togo"
+      - "fauteuil togot"
+      - "ligne rozet"
+      - "lign roset"
+      - "lignerozet"
+
+  - name: "Table Tulip Knoll"
+    reference_price_eur: 800
+    description: "Table ronde ou ovale, pied unique en forme de cône/trompette"
+    misspellings:
+      - "table tulipe knol"
+      - "table tulipe nol"
+      - "table tulip canol"
+      - "table trompette knoll"
+
+  # Ajoute autant de modèles que tu veux, même format.
+  # Le champ "misspellings" est optionnel mais recommandé : le bot y ajoute
+  # aussi automatiquement des variantes générées (accents, lettres doublées,
+  # substitutions phonétiques comme ph/f, c/k, s/z...).
+
+# Paramètres de recherche LeBonCoin
+search:
+  category_id: 12          # 12 = Ameublement (vérifie sur le site, ça peut changer)
+  keywords:
+    - "chaise vintage"
+    - "fauteuil design"
+    - "table basse design"
+    - "meuble design"
+  max_results_per_keyword: 40
+  region_code: null         # optionnel, ex: "75" pour Paris, laisse null pour toute la France
+
+# Seuil de détection de "bonne affaire"
+# Alerte si prix_annonce <= deal_threshold_ratio * reference_price_eur
+deal_threshold_ratio: 0.5
+
+# Anthropic (Claude) pour l'analyse des photos
+anthropic:
+  api_key_env_var: "ANTHROPIC_API_KEY"   # nom de la variable d'environnement contenant la clé
+  model: "claude-sonnet-4-6"
+  confidence_threshold: 0.7              # confiance minimale pour valider un match
+  max_photos_per_ad: 4                   # nombre de photos analysées par annonce (coût/rapidité)
+
+# Email d'alerte
+email:
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
+  sender: "ton_email@gmail.com"
+  password_env_var: "EMAIL_APP_PASSWORD"  # utilise un mot de passe d'application, pas ton vrai mdp
+  recipient: "toi@example.com"
+
+# Politesse envers le site (délais aléatoires entre requêtes, en secondes)
+politeness:
+  delay_between_requests_seconds: [3, 8]
+  delay_between_keywords_seconds: [10, 20]
+
+# Fichier de persistance des annonces déjà vues (créé automatiquement)
+state_file: "seen_ads.json"

@@ -1,0 +1,44 @@
+name: Bot LeBonCoin
+
+# Se lance automatiquement toutes les heures, ET peut être lancé
+# manuellement depuis l'onglet "Actions" de GitHub (bouton "Run workflow").
+on:
+  schedule:
+    - cron: '0 * * * *'   # toutes les heures, à l'heure pile (heure UTC)
+  workflow_dispatch: {}
+
+# Autorise le robot à sauvegarder la mémoire des annonces déjà vues
+# en la recommittant dans le dépôt.
+permissions:
+  contents: write
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les dépendances
+        run: |
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Lancer le bot
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+        run: python main.py --config config.yaml
+
+      - name: Sauvegarder la mémoire des annonces déjà vues
+        run: |
+          git config user.name "lbc-bot"
+          git config user.email "lbc-bot@users.noreply.github.com"
+          git add seen_ads.json
+          git diff --cached --quiet || git commit -m "Mise à jour mémoire annonces vues [skip ci]"
+          git push
